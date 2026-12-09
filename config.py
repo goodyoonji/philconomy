@@ -37,7 +37,7 @@ GEMINI_API_KEY = str(
 ).strip()
 
 GEMINI_MODEL = str(
-    _get_setting("GEMINI_MODEL", "gemini-2.5-flash")
+    _get_setting("GEMINI_MODEL", "gemini-3.5-flash-lite")
 ).strip()
 
 AI_MOCK_MODE = str(
