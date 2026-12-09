@@ -24,7 +24,9 @@ def _int_env(name, default):
 APP_NAME = "필코노미"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "philconomy.db")
-DEFAULT_USER = "demo"
+
+# 사용자별 데이터 구분
+DEFAULT_USER = None
 
 FREE_AI_LIMIT = _int_env("FREE_AI_LIMIT", 5)
 AI_RESET_HOURS = _int_env("AI_RESET_HOURS", 24)
