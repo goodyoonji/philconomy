@@ -28,7 +28,7 @@ DB_PATH = os.path.join(BASE_DIR, "philconomy.db")
 # 사용자별 데이터 구분
 DEFAULT_USER = None
 
-FREE_AI_LIMIT = _int_env("FREE_AI_LIMIT", 5)
+FREE_AI_LIMIT = _int_env("FREE_AI_LIMIT", 3)
 AI_RESET_HOURS = _int_env("AI_RESET_HOURS", 24)
 MIN_RECORDS_FOR_AI_ANALYSIS = _int_env(
     "MIN_RECORDS_FOR_AI_ANALYSIS", 5
