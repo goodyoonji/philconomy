@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS analysis_cache (
 def init_db():
     with get_conn() as conn:
         conn.executescript(SCHEMA)
-    get_or_create_user(config.DEFAULT_USER)
+    
 
 
 # ---------------------------------------------------------------- 사용자
