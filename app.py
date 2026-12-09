@@ -107,44 +107,63 @@ def wait_selector(key, default_minutes):
 
 
 # ---------------------------------------------------------------- 사이드바
+
 def render_sidebar() -> int:
     st.sidebar.markdown("## 💙 필코노미")
     st.sidebar.caption("구매 전 한 번 더, 합리적인 소비 결정")
 
-    users = db.list_users()
-    names = [u["username"] for u in users]
-    if st.session_state.get("username") not in names:
-        st.session_state["username"] = names[0]
-    st.sidebar.selectbox("테스트 사용자", names, key="username")
+    if "participant_code" not in st.session_state:
+        with st.sidebar.form("participant_login"):
+            code = st.text_input("개인 참여 코드", placeholder="참여 코드를 입력하세요")
+            submitted = st.form_submit_button("입장")
 
-    def _add_user():
-        new_name = st.session_state.get("new_user_name", "").strip()
-        if new_name:
-            db.get_or_create_user(new_name)
-            st.session_state["username"] = new_name
-            st.session_state["new_user_name"] = ""
+        if submitted:
+            code = code.strip().upper()
+            if len(code) < 4:
+                st.sidebar.warning("참여 코드를 4자 이상 입력해 주세요.")
+            else:
+                st.session_state["participant_code"] = code
+                st.rerun()
 
-    with st.sidebar.expander("테스트 사용자 추가"):
-        st.text_input("사용자 이름", key="new_user_name")
-        st.button("추가", on_click=_add_user)
+        st.info("개인 참여 코드를 입력하면 서비스를 이용할 수 있어요.")
+        st.stop()
 
-    user_id = db.get_or_create_user(st.session_state["username"])
+    user_id = db.get_or_create_user(
+        "participant_" + st.session_state["participant_code"]
+    )
+
+    st.sidebar.success("개인 사용자로 접속 중")
+    if st.sidebar.button("다른 참여 코드로 전환"):
+        del st.session_state["participant_code"]
+        st.rerun()
 
     if "page" not in st.session_state:
         st.session_state["page"] = P_HOME
+
     st.sidebar.radio("메뉴", PAGES, key="page")
 
     status = subscription.get_status(user_id)
     st.sidebar.markdown("---")
     st.sidebar.markdown(plan_badge(status), unsafe_allow_html=True)
+
     if status["is_premium"]:
         st.sidebar.caption("AI 질문·답변 무제한")
     else:
-        st.sidebar.progress(status["remaining"] / status["limit"] if status["limit"] else 0.0)
-        st.sidebar.caption(f"AI 남은 횟수 {status['remaining']} / {status['limit']}")
+        st.sidebar.progress(
+            status["remaining"] / status["limit"]
+            if status["limit"] else 0.0
+        )
+        st.sidebar.caption(
+            f"AI 남은 횟수 {status['remaining']} / {status['limit']}"
+        )
+
         if status["remaining"] == 0 and status["next_reset_at"]:
-            st.sidebar.caption(f"다음 사용 가능: {status['next_reset_at']:%m/%d %H:%M}")
+            st.sidebar.caption(
+                f"다음 사용 가능: {status['next_reset_at']:%m/%d %H:%M}"
+            )
+
     return user_id
+
 
 
 # ---------------------------------------------------------------- 1. 홈
